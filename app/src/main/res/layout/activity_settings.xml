@@ -2,7 +2,7 @@
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#CC000000"
+    android:background="#EE000000"
     android:padding="16dp">
 
     <LinearLayout
@@ -10,8 +10,12 @@
         android:layout_height="wrap_content"
         android:orientation="vertical">
 
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:text="সেটিংস" android:textColor="#FFFFFF" android:textSize="22sp" />
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="সেটিংস"
+            android:textColor="#FFFFFF"
+            android:textSize="22sp" />
 
         <TextView style="@style/Label" android:text="Gemini API key" />
         <EditText
@@ -30,15 +34,18 @@
             android:text="Key দেখান"
             android:textColor="#FFFFFF" />
 
-        <TextView style="@style/Label" android:text="মডেল" />
-        <Spinner
-            android:id="@+id/modelSpinner"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content" />
-
         <TextView style="@style/Label" android:text="সর্বোচ্চ উত্তর দৈর্ঘ্য (টোকেন, 64–4096)" />
         <EditText
             android:id="@+id/tokensInput"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="number"
+            android:textColor="#FFFFFF"
+            android:textColorHint="#AAFFFFFF" />
+
+        <TextView style="@style/Label" android:text="দৈনিক টোকেন বরাদ্দ (আপনার হিসাবের জন্য, কমপক্ষে 1000)" />
+        <EditText
+            android:id="@+id/allowanceInput"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:inputType="number"
@@ -64,13 +71,25 @@
             android:text="কথোপকথন মনে রাখুন (অ্যাপ বন্ধ করলেও)"
             android:textColor="#FFFFFF" />
 
-        <Button android:id="@+id/saveButton" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:text="সেভ করুন" />
-        <Button android:id="@+id/clearHistoryButton" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:text="সংরক্ষিত কথোপকথন মুছুন" />
-        <Button android:id="@+id/clearKeyButton" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:text="API key মুছুন" />
-        <Button android:id="@+id/resetButton" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:text="ডিফল্টে ফিরুন" />
+        <Button
+            android:id="@+id/saveButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="সেভ করুন" />
+        <Button
+            android:id="@+id/clearHistoryButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="সংরক্ষিত কথোপকথন মুছুন" />
+        <Button
+            android:id="@+id/clearKeyButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="API key মুছুন" />
+        <Button
+            android:id="@+id/resetButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="সব সেটিংস ডিফল্টে (স্কিলসহ)" />
     </LinearLayout>
 </ScrollView>

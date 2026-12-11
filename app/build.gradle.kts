@@ -11,8 +11,8 @@ android {
         applicationId = "com.example.claudechat"
         minSdk = 24            // Android 7.0
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.1.0"
     }
 
     buildTypes {
@@ -29,4 +29,9 @@ android {
     kotlinOptions {
         jvmTarget = "17"
     }
+}
+
+dependencies {
+    // Only RecyclerView: efficient chat list (views are reused, not all created at once).
+    implementation("androidx.recyclerview:recyclerview:1.3.2")
 }

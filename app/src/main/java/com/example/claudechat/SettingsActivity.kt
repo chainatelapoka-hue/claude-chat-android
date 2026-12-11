@@ -4,12 +4,10 @@ import android.app.Activity
 import android.os.Bundle
 import android.text.method.HideReturnsTransformationMethod
 import android.text.method.PasswordTransformationMethod
-import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.SeekBar
-import android.widget.Spinner
 import android.widget.TextView
 import android.widget.Toast
 
@@ -17,8 +15,8 @@ class SettingsActivity : Activity() {
 
     private lateinit var keyInput: EditText
     private lateinit var showKey: CheckBox
-    private lateinit var modelSpinner: Spinner
     private lateinit var tokensInput: EditText
+    private lateinit var allowanceInput: EditText
     private lateinit var fontSeek: SeekBar
     private lateinit var fontLabel: TextView
     private lateinit var alphaSeek: SeekBar
@@ -31,32 +29,25 @@ class SettingsActivity : Activity() {
 
         keyInput = findViewById(R.id.keyInput)
         showKey = findViewById(R.id.showKey)
-        modelSpinner = findViewById(R.id.modelSpinner)
         tokensInput = findViewById(R.id.tokensInput)
+        allowanceInput = findViewById(R.id.allowanceInput)
         fontSeek = findViewById(R.id.fontSeek)
         fontLabel = findViewById(R.id.fontLabel)
         alphaSeek = findViewById(R.id.alphaSeek)
         alphaLabel = findViewById(R.id.alphaLabel)
         saveHistory = findViewById(R.id.saveHistory)
 
-        modelSpinner.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, Prefs.MODELS)
         load()
 
         showKey.setOnCheckedChangeListener { _, on ->
-            keyInput.transformationMethod = if (on) HideReturnsTransformationMethod.getInstance()
-            else PasswordTransformationMethod.getInstance()
+            keyInput.transformationMethod =
+                if (on) HideReturnsTransformationMethod.getInstance() else PasswordTransformationMethod.getInstance()
             keyInput.setSelection(keyInput.text.length)
         }
-
-        // Font: 12..24 sp. Panel opacity: 0..255 (0 = fully see-through panels).
         fontSeek.max = 12
-        fontSeek.setOnSeekBarChangeListener(simpleSeek { p ->
-            fontLabel.text = "ফন্ট: ${12 + p} sp"
-        })
+        fontSeek.setOnSeekBarChangeListener(simpleSeek { p -> fontLabel.text = "ফন্ট: ${12 + p} sp" })
         alphaSeek.max = 255
-        alphaSeek.setOnSeekBarChangeListener(simpleSeek { p ->
-            alphaLabel.text = "প্যানেলের স্বচ্ছতা: ${p * 100 / 255}% কালো"
-        })
+        alphaSeek.setOnSeekBarChangeListener(simpleSeek { p -> alphaLabel.text = "প্যানেলের স্বচ্ছতা: ${p * 100 / 255}% কালো" })
 
         findViewById<Button>(R.id.saveButton).setOnClickListener { save() }
         findViewById<Button>(R.id.clearKeyButton).setOnClickListener {
@@ -71,15 +62,15 @@ class SettingsActivity : Activity() {
         findViewById<Button>(R.id.resetButton).setOnClickListener {
             Prefs.get(this).edit().clear().apply()
             load()
-            toast("ডিফল্ট সেটিংস ফিরে এসেছে")
+            toast("সব সেটিংস ডিফল্টে ফিরেছে (স্কিলও মুছেছে)")
         }
     }
 
     private fun load() {
         val p = Prefs.get(this)
         keyInput.setText(p.getString(Prefs.KEY_API, ""))
-        modelSpinner.setSelection(Prefs.MODELS.indexOf(Prefs.model(this)).coerceAtLeast(0))
         tokensInput.setText(Prefs.maxTokens(this).toString())
+        allowanceInput.setText(Prefs.allowance(this).toString())
         fontSeek.progress = (Prefs.fontSp(this) - 12).toInt().coerceIn(0, 12)
         fontLabel.text = "ফন্ট: ${Prefs.fontSp(this).toInt()} sp"
         alphaSeek.progress = Prefs.panelAlpha(this)
@@ -93,10 +84,15 @@ class SettingsActivity : Activity() {
             toast("সর্বোচ্চ উত্তর দৈর্ঘ্য 64 থেকে 4096 এর মধ্যে হতে হবে")
             return
         }
+        val allowance = allowanceInput.text.toString().toIntOrNull()
+        if (allowance == null || allowance < 1000) {
+            toast("দৈনিক বরাদ্দ কমপক্ষে 1000 হতে হবে")
+            return
+        }
         Prefs.get(this).edit()
             .putString(Prefs.KEY_API, keyInput.text.toString().trim())
-            .putString(Prefs.KEY_MODEL, modelSpinner.selectedItem as String)
             .putInt(Prefs.KEY_MAX_TOKENS, tokens)
+            .putInt(Prefs.KEY_DAILY_ALLOWANCE, allowance)
             .putFloat(Prefs.KEY_FONT_SP, 12f + fontSeek.progress)
             .putInt(Prefs.KEY_PANEL_ALPHA, alphaSeek.progress)
             .putBoolean(Prefs.KEY_SAVE_HISTORY, saveHistory.isChecked)
