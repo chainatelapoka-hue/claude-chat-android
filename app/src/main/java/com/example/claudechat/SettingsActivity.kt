@@ -1,19 +1,21 @@
 package com.example.claudechat
 
 import android.app.Activity
+import android.content.Context
 import android.os.Bundle
-import android.text.method.HideReturnsTransformationMethod
+import android.text.InputType
 import android.text.method.PasswordTransformationMethod
 import android.widget.Button
 import android.widget.CheckBox
 import android.widget.EditText
+import android.widget.LinearLayout
 import android.widget.SeekBar
 import android.widget.TextView
 import android.widget.Toast
 
 class SettingsActivity : Activity() {
 
-    private lateinit var keyInput: EditText
+    private val keyFields = LinkedHashMap<Provider, EditText>()
     private lateinit var showKey: CheckBox
     private lateinit var tokensInput: EditText
     private lateinit var allowanceInput: EditText
@@ -23,11 +25,14 @@ class SettingsActivity : Activity() {
     private lateinit var alphaLabel: TextView
     private lateinit var saveHistory: CheckBox
 
+    override fun attachBaseContext(base: Context) {
+        super.attachBaseContext(Lang.wrap(base))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_settings)
 
-        keyInput = findViewById(R.id.keyInput)
         showKey = findViewById(R.id.showKey)
         tokensInput = findViewById(R.id.tokensInput)
         allowanceInput = findViewById(R.id.allowanceInput)
@@ -37,67 +42,96 @@ class SettingsActivity : Activity() {
         alphaLabel = findViewById(R.id.alphaLabel)
         saveHistory = findViewById(R.id.saveHistory)
 
+        buildKeyFields(findViewById(R.id.keyContainer))
         load()
 
         showKey.setOnCheckedChangeListener { _, on ->
-            keyInput.transformationMethod =
-                if (on) HideReturnsTransformationMethod.getInstance() else PasswordTransformationMethod.getInstance()
-            keyInput.setSelection(keyInput.text.length)
+            keyFields.values.forEach { f ->
+                f.transformationMethod = if (on) null else PasswordTransformationMethod.getInstance()
+            }
         }
         fontSeek.max = 12
-        fontSeek.setOnSeekBarChangeListener(simpleSeek { p -> fontLabel.text = "ফন্ট: ${12 + p} sp" })
+        fontSeek.setOnSeekBarChangeListener(simpleSeek { p -> fontLabel.text = getString(R.string.settings_font, 12 + p) })
         alphaSeek.max = 255
-        alphaSeek.setOnSeekBarChangeListener(simpleSeek { p -> alphaLabel.text = "প্যানেলের স্বচ্ছতা: ${p * 100 / 255}% কালো" })
+        alphaSeek.setOnSeekBarChangeListener(simpleSeek { p ->
+            alphaLabel.text = getString(R.string.settings_alpha, p * 100 / 255)
+        })
 
         findViewById<Button>(R.id.saveButton).setOnClickListener { save() }
         findViewById<Button>(R.id.clearKeyButton).setOnClickListener {
-            Prefs.get(this).edit().remove(Prefs.KEY_API).apply()
-            keyInput.setText("")
-            toast("API key মুছে গেছে")
+            val edit = Prefs.get(this).edit()
+            Providers.all.forEach { edit.remove(Prefs.keyPref(it)) }
+            edit.apply()
+            keyFields.values.forEach { it.setText("") }
+            toast(getString(R.string.settings_keys_cleared))
         }
         findViewById<Button>(R.id.clearHistoryButton).setOnClickListener {
             Prefs.get(this).edit().remove(Prefs.KEY_HISTORY).apply()
-            toast("সংরক্ষিত কথোপকথন মুছে গেছে")
+            toast(getString(R.string.settings_history_cleared))
         }
         findViewById<Button>(R.id.resetButton).setOnClickListener {
-            Prefs.get(this).edit().clear().apply()
+            val lang = Prefs.lang(this)
+            Prefs.get(this).edit().clear().putString(Prefs.KEY_LANG, lang).apply()
             load()
-            toast("সব সেটিংস ডিফল্টে ফিরেছে (স্কিলও মুছেছে)")
+            toast(getString(R.string.settings_reset_done))
+        }
+    }
+
+    /** One labelled key box per provider, so each free service keeps its own key. */
+    private fun buildKeyFields(container: LinearLayout) {
+        container.removeAllViews()
+        Providers.all.forEach { p ->
+            val label = TextView(this).apply {
+                text = getString(R.string.settings_key_suffix, p.title)
+                setTextColor(0xFFFFFFFF.toInt())
+                textSize = 14f
+                setPadding(0, dp(12), 0, 0)
+            }
+            val field = EditText(this).apply {
+                inputType = InputType.TYPE_CLASS_TEXT
+                transformationMethod = PasswordTransformationMethod.getInstance()
+                setSingleLine(true)
+                setTextColor(0xFFFFFFFF.toInt())
+                setHintTextColor(0x88FFFFFF.toInt())
+                hint = p.title
+            }
+            container.addView(label)
+            container.addView(field)
+            keyFields[p] = field
         }
     }
 
     private fun load() {
-        val p = Prefs.get(this)
-        keyInput.setText(p.getString(Prefs.KEY_API, ""))
+        keyFields.forEach { (p, field) -> field.setText(Prefs.apiKey(this, p)) }
         tokensInput.setText(Prefs.maxTokens(this).toString())
         allowanceInput.setText(Prefs.allowance(this).toString())
         fontSeek.progress = (Prefs.fontSp(this) - 12).toInt().coerceIn(0, 12)
-        fontLabel.text = "ফন্ট: ${Prefs.fontSp(this).toInt()} sp"
+        fontLabel.text = getString(R.string.settings_font, Prefs.fontSp(this).toInt())
         alphaSeek.progress = Prefs.panelAlpha(this)
-        alphaLabel.text = "প্যানেলের স্বচ্ছতা: ${Prefs.panelAlpha(this) * 100 / 255}% কালো"
+        alphaLabel.text = getString(R.string.settings_alpha, Prefs.panelAlpha(this) * 100 / 255)
         saveHistory.isChecked = Prefs.saveHistory(this)
     }
 
     private fun save() {
         val tokens = tokensInput.text.toString().toIntOrNull()
         if (tokens == null || tokens !in 64..4096) {
-            toast("সর্বোচ্চ উত্তর দৈর্ঘ্য 64 থেকে 4096 এর মধ্যে হতে হবে")
+            toast(getString(R.string.settings_tokens_error))
             return
         }
         val allowance = allowanceInput.text.toString().toIntOrNull()
         if (allowance == null || allowance < 1000) {
-            toast("দৈনিক বরাদ্দ কমপক্ষে 1000 হতে হবে")
+            toast(getString(R.string.settings_allowance_error))
             return
         }
-        Prefs.get(this).edit()
-            .putString(Prefs.KEY_API, keyInput.text.toString().trim())
-            .putInt(Prefs.KEY_MAX_TOKENS, tokens)
+        val edit = Prefs.get(this).edit()
+        keyFields.forEach { (p, field) -> edit.putString(Prefs.keyPref(p), field.text.toString().trim()) }
+        edit.putInt(Prefs.KEY_MAX_TOKENS, tokens)
             .putInt(Prefs.KEY_DAILY_ALLOWANCE, allowance)
             .putFloat(Prefs.KEY_FONT_SP, 12f + fontSeek.progress)
             .putInt(Prefs.KEY_PANEL_ALPHA, alphaSeek.progress)
             .putBoolean(Prefs.KEY_SAVE_HISTORY, saveHistory.isChecked)
             .apply()
-        toast("সেভ হয়েছে")
+        toast(getString(R.string.settings_saved))
         finish()
     }
 

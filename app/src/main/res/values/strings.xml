@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Claude Chat</string>
+
+    <!-- Top bar / status -->
+    <string name="status_starting">Starting…</string>
+    <string name="status_live">%1$s • LIVE API active</string>
+    <string name="status_invalid">%1$s • Deactivated (wrong key)</string>
+    <string name="status_nokey">%1$s • Deactivated (no key)</string>
+    <string name="status_offline">%1$s • Internet or server problem</string>
+    <string name="cd_menu">Menu</string>
+    <string name="cd_new_chat">New chat</string>
+    <string name="cd_attach">Attach file</string>
+    <string name="cd_clear">Delete conversation</string>
+    <string name="cd_settings">Settings</string>
+
+    <!-- Input -->
+    <string name="hint_message">Type a message</string>
+    <string name="btn_send">Send</string>
+    <string name="attach_cancel">📎 %1$s (tap to cancel)</string>
+
+    <!-- Sidebar -->
+    <string name="provider_label">Provider</string>
+    <string name="model_label">Model</string>
+    <string name="refresh_models">Refresh model list</string>
+    <string name="lang_button">বাংলা / English</string>
+    <string name="btn_new_chat">+ New chat</string>
+    <string name="btn_skills">Skills (teach and save)</string>
+    <string name="btn_canvas">Interactive canvas</string>
+    <string name="btn_free_info">Free APIs and token limits</string>
+    <string name="usage_today">Used today: %1$s tokens</string>
+    <string name="usage_allowance">Daily allowance: %1$s</string>
+    <string name="usage_left">Left (estimate): %1$s</string>
+    <string name="usage_note">Google does not report the total remaining, so this is estimated from your usage.</string>
+    <string name="skill_active">Active skill: %1$s</string>
+    <string name="skill_none">none</string>
+    <string name="theme_red">Black and red</string>
+    <string name="theme_blue">Dark blue</string>
+    <string name="theme_light">Light</string>
+
+    <!-- Messages and errors -->
+    <string name="need_key">Enter the API key for this provider in Settings first</string>
+    <string name="limit_reached">Today\'s token allowance is used up. Increase it in Settings.</string>
+    <string name="copied">Copied</string>
+    <string name="new_chat_started">New chat started</string>
+    <string name="all_deleted">Saved conversation also deleted</string>
+    <string name="file_reading">Reading file…</string>
+    <string name="file_too_big">Files over 10 MB cannot be sent</string>
+    <string name="file_open_fail">Could not open the file</string>
+    <string name="file_read_fail">Could not read the file</string>
+    <string name="empty_reply">(empty reply, please try again)</string>
+    <string name="unknown_error">Unknown error</string>
+    <string name="network_error">Network or response problem: %1$s</string>
+    <string name="models_fetching">Fetching model list…</string>
+    <string name="models_count">%1$d models loaded</string>
+    <string name="models_none">No usable models found for this provider</string>
+    <string name="err_429">Free limit reached. Try again later or tomorrow.</string>
+    <string name="err_400">Bad request (400). This file type may not be supported.</string>
+    <string name="err_auth">Key is wrong or has no permission (HTTP %1$d). Fix the key in Settings.</string>
+    <string name="err_404">Model not found (404). Pick another model.</string>
+    <string name="err_server">Server error (HTTP %1$d)</string>
+    <string name="err_no_files">This provider accepts text only. Choose Google Gemini for images and PDFs.</string>
+
+    <string name="provider_info">Google Gemini: free tier, limits differ per model. Key: aistudio.google.com/apikey
+\n
+Groq: no credit card needed. Key: console.groq.com
+\n
+Cerebras: free tier with a daily token limit, small context. Key: cloud.cerebras.ai
+\n
+OpenRouter: models ending with :free are free (about 50 requests a day, more after a small credit purchase). Key: openrouter.ai
+\n
+Mistral: free Experiment plan, no card needed. Key: console.mistral.ai
+\n
+Limits change often. Check each provider\'s own page.</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_key_suffix">%1$s API key</string>
+    <string name="settings_show_keys">Show keys</string>
+    <string name="settings_tokens">Max reply length (tokens, 64–4096)</string>
+    <string name="settings_allowance">Daily token allowance (for your tracking, minimum 1000)</string>
+    <string name="settings_font">Font: %1$d sp</string>
+    <string name="settings_alpha">Panel transparency: %1$d%% black</string>
+    <string name="settings_save_history">Remember conversation (even after closing the app)</string>
+    <string name="settings_save">Save</string>
+    <string name="settings_clear_history">Delete saved conversation</string>
+    <string name="settings_clear_keys">Delete all API keys</string>
+    <string name="settings_reset">Reset all settings to default (including skills)</string>
+    <string name="settings_saved">Saved</string>
+    <string name="settings_keys_cleared">All API keys deleted</string>
+    <string name="settings_history_cleared">Saved conversation deleted</string>
+    <string name="settings_reset_done">Settings reset to default (skills removed too)</string>
+    <string name="settings_tokens_error">Max reply length must be between 64 and 4096</string>
+    <string name="settings_allowance_error">Daily allowance must be at least 1000</string>
+</resources>

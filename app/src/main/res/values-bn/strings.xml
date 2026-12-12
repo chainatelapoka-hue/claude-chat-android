@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Claude Chat</string>
+
+    <!-- Top bar / status -->
+    <string name="status_starting">শুরু হচ্ছে…</string>
+    <string name="status_live">%1$s • LIVE API অ্যাক্টিভ</string>
+    <string name="status_invalid">%1$s • ডি-অ্যাক্টিভেটেড (key ভুল)</string>
+    <string name="status_nokey">%1$s • ডি-অ্যাক্টিভেটেড (key নেই)</string>
+    <string name="status_offline">%1$s • ইন্টারনেট বা সার্ভার সমস্যা</string>
+    <string name="cd_menu">মেনু</string>
+    <string name="cd_new_chat">নতুন চ্যাট</string>
+    <string name="cd_attach">ফাইল যুক্ত করুন</string>
+    <string name="cd_clear">কথোপকথন মুছুন</string>
+    <string name="cd_settings">সেটিংস</string>
+
+    <!-- Input -->
+    <string name="hint_message">মেসেজ লিখুন</string>
+    <string name="btn_send">পাঠান</string>
+    <string name="attach_cancel">📎 %1$s (বাতিল করতে ট্যাপ করুন)</string>
+
+    <!-- Sidebar -->
+    <string name="provider_label">প্রোভাইডার</string>
+    <string name="model_label">মডেল</string>
+    <string name="refresh_models">মডেল লিস্ট রিফ্রেশ করুন</string>
+    <string name="lang_button">বাংলা / English</string>
+    <string name="btn_new_chat">+ নতুন চ্যাট</string>
+    <string name="btn_skills">স্কিল (শেখানো ও সেভ)</string>
+    <string name="btn_canvas">ইন্টারঅ্যাক্টিভ ক্যানভা</string>
+    <string name="btn_free_info">ফ্রি API ও টোকেন তালিকা</string>
+    <string name="usage_today">আজ ব্যবহৃত: %1$s টোকেন</string>
+    <string name="usage_allowance">দৈনিক বরাদ্দ: %1$s</string>
+    <string name="usage_left">বাকি (আনুমানিক): %1$s</string>
+    <string name="usage_note">Google মোট বাকি সংখ্যা জানায় না, তাই এটা আপনার ব্যবহার থেকে হিসাব করা।</string>
+    <string name="skill_active">সক্রিয় স্কিল: %1$s</string>
+    <string name="skill_none">কোনোটি নয়</string>
+    <string name="theme_red">কালো ও লাল</string>
+    <string name="theme_blue">গাঢ় নীল</string>
+    <string name="theme_light">হালকা</string>
+
+    <!-- Messages and errors -->
+    <string name="need_key">আগে সেটিংস থেকে এই প্রোভাইডারের API key বসান</string>
+    <string name="limit_reached">আজকের টোকেন বরাদ্দ শেষ। সেটিংসে বাড়াতে পারেন</string>
+    <string name="copied">কপি হয়েছে</string>
+    <string name="new_chat_started">নতুন চ্যাট শুরু হয়েছে</string>
+    <string name="all_deleted">সংরক্ষিত কথোপকথনও মুছে গেছে</string>
+    <string name="file_reading">ফাইল পড়া হচ্ছে…</string>
+    <string name="file_too_big">ফাইল ১০ MB-র বেশি হলে পাঠানো যাবে না</string>
+    <string name="file_open_fail">ফাইল খোলা যায়নি</string>
+    <string name="file_read_fail">ফাইল পড়া যায়নি</string>
+    <string name="empty_reply">(খালি উত্তর, প্রশ্নটি আবার লিখে দেখুন)</string>
+    <string name="unknown_error">অজানা ত্রুটি</string>
+    <string name="network_error">নেটওয়ার্ক বা উত্তর সমস্যা: %1$s</string>
+    <string name="models_fetching">মডেল লিস্ট আনা হচ্ছে…</string>
+    <string name="models_count">%1$d টি মডেল পাওয়া গেছে</string>
+    <string name="models_none">এই প্রোভাইডারে ব্যবহারযোগ্য মডেল পাওয়া যায়নি</string>
+    <string name="err_429">ফ্রি সীমা শেষ। কিছুক্ষণ বা আগামীকাল আবার চেষ্টা করুন।</string>
+    <string name="err_400">অনুরোধ ভুল (400)। ফাইলের ধরন হয়তো সমর্থিত নয়।</string>
+    <string name="err_auth">API key ভুল বা অনুমতি নেই (HTTP %1$d)। সেটিংসে key ঠিক করুন।</string>
+    <string name="err_404">এই মডেল পাওয়া যাচ্ছে না (404)। অন্য মডেল বাছুন।</string>
+    <string name="err_server">সার্ভার ত্রুটি (HTTP %1$d)</string>
+    <string name="err_no_files">এই প্রোভাইডার শুধু লেখা নেয়। ছবি ও PDF-এর জন্য Google Gemini বাছুন।</string>
+
+    <string name="provider_info">Google Gemini: ফ্রি টিয়ার আছে, মডেল ভেদে সীমা আলাদা। Key: aistudio.google.com/apikey
+\n
+Groq: কার্ড লাগে না। Key: console.groq.com
+\n
+Cerebras: ফ্রি টিয়ারে দৈনিক টোকেন সীমা, প্রসঙ্গ ছোট। Key: cloud.cerebras.ai
+\n
+OpenRouter: নাম শেষে :free থাকা মডেল বিনা খরচে (দিনে প্রায় ৫০ রিকোয়েস্ট, ছোট ক্রেডিট কিনলে বেশি)। Key: openrouter.ai
+\n
+Mistral: ফ্রি Experiment প্ল্যান, কার্ড লাগে না। Key: console.mistral.ai
+\n
+সীমা প্রায়ই বদলায়। প্রতিটি সাইটের নিজস্ব পাতায় যাচাই করুন।</string>
+
+    <!-- Settings -->
+    <string name="settings_title">সেটিংস</string>
+    <string name="settings_key_suffix">%1$s API key</string>
+    <string name="settings_show_keys">Key দেখান</string>
+    <string name="settings_tokens">সর্বোচ্চ উত্তর দৈর্ঘ্য (টোকেন, 64–4096)</string>
+    <string name="settings_allowance">দৈনিক টোকেন বরাদ্দ (আপনার হিসাবের জন্য, কমপক্ষে 1000)</string>
+    <string name="settings_font">ফন্ট: %1$d sp</string>
+    <string name="settings_alpha">প্যানেলের স্বচ্ছতা: %1$d%% কালো</string>
+    <string name="settings_save_history">কথোপকথন মনে রাখুন (অ্যাপ বন্ধ করলেও)</string>
+    <string name="settings_save">সেভ করুন</string>
+    <string name="settings_clear_history">সংরক্ষিত কথোপকথন মুছুন</string>
+    <string name="settings_clear_keys">সব API key মুছুন</string>
+    <string name="settings_reset">সব সেটিংস ডিফল্টে (স্কিলসহ)</string>
+    <string name="settings_saved">সেভ হয়েছে</string>
+    <string name="settings_keys_cleared">সব API key মুছে গেছে</string>
+    <string name="settings_history_cleared">সংরক্ষিত কথোপকথন মুছে গেছে</string>
+    <string name="settings_reset_done">সব সেটিংস ডিফল্টে ফিরেছে (স্কিলও মুছেছে)</string>
+    <string name="settings_tokens_error">সর্বোচ্চ উত্তর দৈর্ঘ্য 64 থেকে 4096 এর মধ্যে হতে হবে</string>
+    <string name="settings_allowance_error">দৈনিক বরাদ্দ কমপক্ষে 1000 হতে হবে</string>
+</resources>

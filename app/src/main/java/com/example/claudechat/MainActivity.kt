@@ -2,6 +2,7 @@ package com.example.claudechat
 
 import android.app.Activity
 import android.app.AlertDialog
+import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
@@ -30,16 +31,13 @@ class MainActivity : Activity() {
 
     companion object {
         private const val REQ_FILE = 101
+        /** Shared worker, so a reply still arrives if the screen was rebuilt (language change). */
+        private val io = Executors.newSingleThreadExecutor()
     }
 
-    private val io = Executors.newSingleThreadExecutor()
     private val ui = Handler(Looper.getMainLooper())
-
-    /** What is sent to the API: the conversation so far. */
-    private var history = JSONArray()
-    private var busy = false
-    private var pending: GeminiApi.Attachment? = null
     private var sidebarOpen = false
+    private var shownModels: List<ChatApi.ModelInfo> = emptyList()
 
     private lateinit var root: FrameLayout
     private lateinit var statusDot: View
@@ -50,12 +48,19 @@ class MainActivity : Activity() {
     private lateinit var sendButton: Button
     private lateinit var scrim: View
     private lateinit var sidebar: ScrollView
+    private lateinit var providerSpinner: Spinner
     private lateinit var modelSpinner: Spinner
+    private lateinit var refreshModels: Button
+    private lateinit var langButton: Button
     private lateinit var dotRow: LinearLayout
     private lateinit var sidebarStatus: TextView
     private lateinit var usageText: TextView
     private lateinit var skillText: TextView
     private lateinit var adapter: ChatAdapter
+
+    override fun attachBaseContext(base: Context) {
+        super.attachBaseContext(Lang.wrap(base))
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -70,13 +75,16 @@ class MainActivity : Activity() {
         sendButton = findViewById(R.id.sendButton)
         scrim = findViewById(R.id.scrim)
         sidebar = findViewById(R.id.sidebar)
+        providerSpinner = findViewById(R.id.providerSpinner)
         modelSpinner = findViewById(R.id.modelSpinner)
+        refreshModels = findViewById(R.id.refreshModels)
+        langButton = findViewById(R.id.langButton)
         dotRow = findViewById(R.id.dotRow)
         sidebarStatus = findViewById(R.id.sidebarStatus)
         usageText = findViewById(R.id.usageText)
         skillText = findViewById(R.id.skillText)
 
-        adapter = ChatAdapter(this)
+        adapter = ChatAdapter(this, Session.msgs)
         chatList.layoutManager = LinearLayoutManager(this).apply { stackFromEnd = true }
         chatList.adapter = adapter
 
@@ -94,39 +102,63 @@ class MainActivity : Activity() {
         findViewById<Button>(R.id.btnCanvas).setOnClickListener {
             startActivity(Intent(this, CanvasActivity::class.java))
         }
-        findViewById<Button>(R.id.btnFreeApis).setOnClickListener { showProviders() }
+        findViewById<Button>(R.id.btnFreeApis).setOnClickListener {
+            AlertDialog.Builder(this)
+                .setTitle(R.string.btn_free_info)
+                .setMessage(R.string.provider_info)
+                .setPositiveButton(android.R.string.ok, null)
+                .show()
+        }
+        langButton.setOnClickListener {
+            Lang.toggle(this)
+            recreate()
+        }
+        refreshModels.setOnClickListener { fetchModels() }
         sendButton.setOnClickListener { send() }
         scrim.setOnClickListener { toggleSidebar(false) }
-        attachLabel.setOnClickListener { pending = null; attachLabel.visibility = View.GONE }
+        attachLabel.setOnClickListener { Session.pending = null; attachLabel.visibility = View.GONE }
 
-        modelSpinner.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, Prefs.MODELS)
+        providerSpinner.adapter = ArrayAdapter(
+            this, android.R.layout.simple_spinner_dropdown_item, Providers.all.map { it.title }
+        )
+        providerSpinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(p: AdapterView<*>?, v: View?, pos: Int, id: Long) {
+                val chosen = Providers.all[pos]
+                if (chosen.id != Prefs.provider(this@MainActivity).id) {
+                    Prefs.setProvider(this@MainActivity, chosen.id)
+                    loadModelSpinner()
+                    refreshStatus()
+                    updateUsage()
+                }
+            }
+            override fun onNothingSelected(p: AdapterView<*>?) {}
+        }
         modelSpinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(p: AdapterView<*>?, v: View?, pos: Int, id: Long) {
-                Prefs.get(this@MainActivity).edit().putString(Prefs.KEY_MODEL, Prefs.MODELS[pos]).apply()
+                if (pos in shownModels.indices) {
+                    Prefs.setModel(this@MainActivity, Prefs.provider(this@MainActivity), shownModels[pos].id)
+                }
             }
             override fun onNothingSelected(p: AdapterView<*>?) {}
         }
 
         // Start the popup sidebar fully off-screen (after first layout, when its width is known).
         sidebar.post { sidebar.translationX = -sidebar.width.toFloat() }
-        loadHistory()
+        if (Session.msgs.isEmpty()) loadHistory()
     }
 
     override fun onResume() {
         super.onResume()
         applyTheme()
-        modelSpinner.setSelection(Prefs.MODELS.indexOf(Prefs.model(this)).coerceAtLeast(0), false)
+        providerSpinner.setSelection(Providers.all.indexOf(Prefs.provider(this)).coerceAtLeast(0), false)
+        loadModelSpinner()
+        sendButton.isEnabled = !Session.busy
         refreshStatus()
     }
 
     override fun onPause() {
         super.onPause()
         saveHistoryIfEnabled()
-    }
-
-    override fun onDestroy() {
-        io.shutdownNow()
-        super.onDestroy()
     }
 
     override fun onBackPressed() {
@@ -141,11 +173,12 @@ class MainActivity : Activity() {
         adapter.theme = t
         adapter.fontSp = Prefs.fontSp(this)
         adapter.notifyDataSetChanged()
-        val hint = if (t.text == Color.WHITE) 0xAAFFFFFF.toInt() else 0xAA000000.toInt()
         messageInput.setTextColor(t.text)
-        messageInput.setHintTextColor(hint)
+        messageInput.setHintTextColor((t.text and 0x00FFFFFF) or 0x88000000.toInt())
+        sendButton.setBackgroundColor(t.accent)
+        sendButton.setTextColor(Color.WHITE)
         attachLabel.setTextColor(t.text)
-        sidebar.setBackgroundColor((t.bg and 0x00FFFFFF) or 0xFF000000.toInt())
+        sidebar.setBackgroundColor(t.card)
         paint(sidebar, t.text)
         paint(findViewById(R.id.topBar), t.text)
         buildDots()
@@ -165,7 +198,7 @@ class MainActivity : Activity() {
         Themes.all.forEachIndexed { i, t ->
             val dot = View(this)
             dot.layoutParams = LinearLayout.LayoutParams(dp(30), dp(30)).apply { marginEnd = dp(10) }
-            dot.background = if (i == current) oval(t.dot, dp(3), t.text) else oval(t.dot)
+            dot.background = if (i == current) oval(t.accent, dp(3), Color.WHITE) else oval(t.accent)
             dot.setOnClickListener {
                 Prefs.get(this).edit().putInt(Prefs.KEY_THEME, i).apply()
                 applyTheme()
@@ -174,22 +207,59 @@ class MainActivity : Activity() {
         }
     }
 
-    // ---------- status, usage, skills ----------
+    // ---------- provider, models, status ----------
 
-    private fun refreshStatus() {
-        val key = Prefs.get(this).getString(Prefs.KEY_API, "").orEmpty()
+    /** Fills the model spinner with this provider's cached list, or its default model. */
+    private fun loadModelSpinner() {
+        val p = Prefs.provider(this)
+        val cached = Prefs.cachedModels(this, p)
+        shownModels = cached.ifEmpty { listOf(ChatApi.ModelInfo(p.defaultModel, p.defaultModel)) }
+        modelSpinner.adapter = ArrayAdapter(
+            this, android.R.layout.simple_spinner_dropdown_item, shownModels.map { it.label }
+        )
+        val current = Prefs.model(this, p)
+        modelSpinner.setSelection(shownModels.indexOfFirst { it.id == current }.coerceAtLeast(0), false)
+    }
+
+    /** Asks the provider which models this key can use, then stores the list. */
+    private fun fetchModels() {
+        val p = Prefs.provider(this)
+        val key = Prefs.apiKey(this, p)
+        if (key.isEmpty()) {
+            toast(getString(R.string.need_key))
+            return
+        }
+        toast(getString(R.string.models_fetching))
         io.execute {
-            val s = GeminiApi.status(key)
-            ui.post { showStatus(s) }
+            val r = ChatApi.listModels(this, p, key)
+            ui.post {
+                val list = r.models
+                if (list != null) {
+                    Prefs.saveModels(this, p, list)
+                    if (Prefs.provider(this).id == p.id) loadModelSpinner()
+                    toast(getString(R.string.models_count, list.size))
+                } else {
+                    toast(r.error ?: getString(R.string.unknown_error))
+                }
+            }
         }
     }
 
-    private fun showStatus(s: GeminiApi.State) {
+    private fun refreshStatus() {
+        val p = Prefs.provider(this)
+        val key = Prefs.apiKey(this, p)
+        io.execute {
+            val s = ChatApi.status(p, key)
+            ui.post { if (Prefs.provider(this).id == p.id) showStatus(p, s) }
+        }
+    }
+
+    private fun showStatus(p: Provider, s: ChatApi.State) {
         val (color, label) = when (s) {
-            GeminiApi.State.LIVE -> Color.parseColor("#34C759") to "LIVE API অ্যাক্টিভ"
-            GeminiApi.State.INVALID -> Color.parseColor("#E53935") to "ডি-অ্যাক্টিভেটেড (key ভুল)"
-            GeminiApi.State.NO_KEY -> Color.parseColor("#9E9E9E") to "ডি-অ্যাক্টিভেটেড (key নেই)"
-            GeminiApi.State.OFFLINE -> Color.parseColor("#FB8C00") to "ইন্টারনেট/সার্ভার সমস্যা"
+            ChatApi.State.LIVE -> Color.parseColor("#34C759") to getString(R.string.status_live, p.title)
+            ChatApi.State.INVALID -> Color.parseColor("#E53935") to getString(R.string.status_invalid, p.title)
+            ChatApi.State.NO_KEY -> Color.parseColor("#9E9E9E") to getString(R.string.status_nokey, p.title)
+            ChatApi.State.OFFLINE -> Color.parseColor("#FB8C00") to getString(R.string.status_offline, p.title)
         }
         statusDot.background = oval(color)
         statusText.text = label
@@ -199,25 +269,18 @@ class MainActivity : Activity() {
     private fun updateUsage() {
         val used = Prefs.usedToday(this)
         val allow = Prefs.allowance(this)
-        usageText.text = "আজ ব্যবহৃত: ${fmt(used)} টোকেন\n" +
-            "দৈনিক বরাদ্দ: ${fmt(allow)}\n" +
-            "বাকি (আনুমানিক): ${fmt((allow - used).coerceAtLeast(0))}\n" +
-            "Google মোট বাকি সংখ্যা জানায় না, তাই এটা আপনার ব্যবহার থেকে হিসাব করা।"
+        usageText.text = getString(R.string.usage_today, fmt(used)) + "\n" +
+            getString(R.string.usage_allowance, fmt(allow)) + "\n" +
+            getString(R.string.usage_left, fmt((allow - used).coerceAtLeast(0))) + "\n" +
+            getString(R.string.usage_note)
     }
 
     private fun fmt(n: Int): String = "%,d".format(n)
 
     private fun updateSkill() {
         val list = Prefs.skills(this)
-        skillText.text = "সক্রিয় স্কিল: " + (list.getOrNull(Prefs.activeSkill(this))?.name ?: "কোনোটি নয়")
-    }
-
-    private fun showProviders() {
-        AlertDialog.Builder(this)
-            .setTitle("ফ্রি API ও টোকেন")
-            .setMessage(Providers.text)
-            .setPositiveButton("ঠিক আছে", null)
-            .show()
+        val name = list.getOrNull(Prefs.activeSkill(this))?.name ?: getString(R.string.skill_none)
+        skillText.text = getString(R.string.skill_active, name)
     }
 
     // ---------- sidebar ----------
@@ -241,50 +304,51 @@ class MainActivity : Activity() {
     // ---------- chat ----------
 
     private fun send() {
-        if (busy) return
+        if (Session.busy) return
         val text = messageInput.text.toString().trim()
-        val att = pending
+        val att = Session.pending
         if (text.isEmpty() && att == null) return
 
-        val key = Prefs.get(this).getString(Prefs.KEY_API, "").orEmpty()
+        val p = Prefs.provider(this)
+        val key = Prefs.apiKey(this, p)
         if (key.isEmpty()) {
-            toast("আগে সেটিংস থেকে API key বসান")
+            toast(getString(R.string.need_key))
             return
         }
         if (Prefs.usedToday(this) >= Prefs.allowance(this)) {
-            toast("আজকের টোকেন বরাদ্দ শেষ। সেটিংসে বাড়াতে পারেন")
+            toast(getString(R.string.limit_reached))
             return
         }
 
         val parts = JSONArray()
         if (att != null) parts.put(att.part)
         if (text.isNotEmpty()) parts.put(JSONObject().put("text", text))
-        history.put(turn("user", parts))
+        Session.turns.put(turn("user", parts))
         addMsg("user", (if (att != null) "📎 ${att.name}\n" else "") + text)
         messageInput.setText("")
-        pending = null
+        Session.pending = null
         attachLabel.visibility = View.GONE
 
-        busy = true
+        Session.busy = true
         sendButton.isEnabled = false
-        val model = Prefs.model(this)
+        val model = Prefs.model(this, p)
         val maxT = Prefs.maxTokens(this)
         val system = activeSkillText()
         val recent = recentHistory()
 
         io.execute {
-            val r = GeminiApi.send(key, model, maxT, system, recent)
+            val r = ChatApi.send(this, p, key, model, maxT, system, recent)
             ui.post {
-                busy = false
+                Session.busy = false
                 sendButton.isEnabled = true
                 val err = r.error
                 val reply = r.text
                 if (err != null || reply == null) {
-                    addMsg("sys", err ?: "অজানা ত্রুটি")
-                    history.remove(history.length() - 1) // keep history valid for the next try
+                    addMsg("sys", err ?: getString(R.string.unknown_error))
+                    Session.turns.remove(Session.turns.length() - 1) // keep history valid for the next try
                 } else {
                     addMsg("ai", reply)
-                    history.put(turn("model", JSONArray().put(JSONObject().put("text", reply))))
+                    Session.turns.put(turn("model", JSONArray().put(JSONObject().put("text", reply))))
                     Prefs.addUsage(this, r.tokens)
                 }
                 updateUsage()
@@ -295,11 +359,12 @@ class MainActivity : Activity() {
 
     /** Last N turns, starting with a user turn (the API expects that). */
     private fun recentHistory(): JSONArray {
-        val n = history.length()
+        val h = Session.turns
+        val n = h.length()
         var start = (n - Prefs.HISTORY_TURNS).coerceAtLeast(0)
-        while (start < n && history.getJSONObject(start).getString("role") != "user") start++
+        while (start < n && h.getJSONObject(start).getString("role") != "user") start++
         val out = JSONArray()
-        for (i in start until n) out.put(history.get(i))
+        for (i in start until n) out.put(h.get(i))
         return out
     }
 
@@ -315,23 +380,23 @@ class MainActivity : Activity() {
         JSONObject().put("role", role).put("parts", parts)
 
     private fun newChat() {
-        history = JSONArray()
+        Session.turns = JSONArray()
         adapter.clear()
-        pending = null
+        Session.pending = null
         attachLabel.visibility = View.GONE
         saveHistoryIfEnabled()
-        toast("নতুন চ্যাট শুরু হয়েছে")
+        toast(getString(R.string.new_chat_started))
     }
 
     private fun deleteAll() {
         newChat()
         Prefs.get(this).edit().remove(Prefs.KEY_HISTORY).apply()
-        toast("সংরক্ষিত কথোপকথনও মুছে গেছে")
+        toast(getString(R.string.all_deleted))
     }
 
     private fun saveHistoryIfEnabled() {
         if (!Prefs.saveHistory(this)) return
-        Prefs.get(this).edit().putString(Prefs.KEY_HISTORY, compact(history).toString()).apply()
+        Prefs.get(this).edit().putString(Prefs.KEY_HISTORY, compact(Session.turns).toString()).apply()
     }
 
     /** Saved copy without big file contents, so preferences stay small. */
@@ -345,8 +410,8 @@ class MainActivity : Activity() {
                 val p = ps.getJSONObject(j)
                 val text = p.optString("text")
                 when {
-                    p.has("inline_data") -> parts.put(JSONObject().put("text", "[আগে পাঠানো ফাইল]"))
-                    text.startsWith("[ফাইল:") -> parts.put(JSONObject().put("text", text.substringBefore('\n')))
+                    p.has("inline_data") -> parts.put(JSONObject().put("text", "[file sent earlier]"))
+                    text.startsWith(ChatApi.FILE_PREFIX) -> parts.put(JSONObject().put("text", text.substringBefore('\n')))
                     else -> parts.put(p)
                 }
             }
@@ -358,9 +423,9 @@ class MainActivity : Activity() {
     private fun loadHistory() {
         if (!Prefs.saveHistory(this)) return
         val raw = Prefs.get(this).getString(Prefs.KEY_HISTORY, null) ?: return
-        history = try { JSONArray(raw) } catch (_: Exception) { JSONArray() }
-        for (i in 0 until history.length()) {
-            val t = history.getJSONObject(i)
+        Session.turns = try { JSONArray(raw) } catch (_: Exception) { JSONArray() }
+        for (i in 0 until Session.turns.length()) {
+            val t = Session.turns.getJSONObject(i)
             val ps = t.getJSONArray("parts")
             val text = buildString {
                 for (j in 0 until ps.length()) append(ps.getJSONObject(j).optString("text"))
@@ -382,16 +447,16 @@ class MainActivity : Activity() {
         super.onActivityResult(requestCode, resultCode, data)
         if (requestCode != REQ_FILE || resultCode != RESULT_OK) return
         val uri = data?.data ?: return
-        toast("ফাইল পড়া হচ্ছে…")
+        toast(getString(R.string.file_reading))
         io.execute {
-            val r = runCatching { GeminiApi.readAttachment(this, uri) }
+            val r = runCatching { ChatApi.readAttachment(this, uri) }
             ui.post {
                 r.onSuccess { a ->
-                    pending = a
-                    attachLabel.text = "📎 ${a.name}  (বাতিল করতে ট্যাপ করুন)"
+                    Session.pending = a
+                    attachLabel.text = getString(R.string.attach_cancel, a.name)
                     attachLabel.visibility = View.VISIBLE
                 }
-                r.onFailure { e -> toast(e.message ?: "ফাইল পড়া যায়নি") }
+                r.onFailure { e -> toast(e.message ?: getString(R.string.file_read_fail)) }
             }
         }
     }

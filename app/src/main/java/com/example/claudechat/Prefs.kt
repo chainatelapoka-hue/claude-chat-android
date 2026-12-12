@@ -13,8 +13,9 @@ data class Skill(val name: String, val text: String)
 object Prefs {
     private const val FILE = "settings"
 
-    const val KEY_API = "api_key"
-    const val KEY_MODEL = "model"
+    const val KEY_API = "api_key"          // Gemini key (kept under the old name)
+    const val KEY_LANG = "lang"
+    const val KEY_PROVIDER = "provider"
     const val KEY_MAX_TOKENS = "max_tokens"
     const val KEY_FONT_SP = "font_sp"
     const val KEY_PANEL_ALPHA = "panel_alpha"
@@ -27,13 +28,45 @@ object Prefs {
     const val KEY_SKILLS = "skills_json"
     const val KEY_ACTIVE_SKILL = "active_skill"
 
-    val MODELS = listOf("gemini-2.0-flash", "gemini-2.0-flash-lite", "gemini-1.5-flash")
-
     /** Only the latest turns are sent: faster responses and fewer tokens. */
     const val HISTORY_TURNS = 20
 
     fun get(c: Context) = c.getSharedPreferences(FILE, Context.MODE_PRIVATE)
-    fun model(c: Context): String = get(c).getString(KEY_MODEL, MODELS[0]) ?: MODELS[0]
+
+    fun lang(c: Context): String = get(c).getString(KEY_LANG, "bn") ?: "bn"
+    fun provider(c: Context): Provider = Providers.byId(get(c).getString(KEY_PROVIDER, "gemini"))
+    fun setProvider(c: Context, id: String) {
+        get(c).edit().putString(KEY_PROVIDER, id).apply()
+    }
+
+    /** Gemini keeps the old pref name; other providers get key_<id>. */
+    fun keyPref(p: Provider): String = if (p.gemini) KEY_API else "key_${p.id}"
+    fun apiKey(c: Context, p: Provider): String = get(c).getString(keyPref(p), "") ?: ""
+
+    fun model(c: Context, p: Provider): String = get(c).getString("model_${p.id}", p.defaultModel) ?: p.defaultModel
+    fun setModel(c: Context, p: Provider, id: String) {
+        get(c).edit().putString("model_${p.id}", id).apply()
+    }
+
+    /** Model list fetched from the provider, cached per provider. */
+    fun cachedModels(c: Context, p: Provider): List<ChatApi.ModelInfo> {
+        val raw = get(c).getString("models_${p.id}", null) ?: return emptyList()
+        return try {
+            val arr = JSONArray(raw)
+            List(arr.length()) { i ->
+                arr.getJSONObject(i).let { ChatApi.ModelInfo(it.optString("id"), it.optString("label")) }
+            }
+        } catch (_: Exception) {
+            emptyList()
+        }
+    }
+
+    fun saveModels(c: Context, p: Provider, list: List<ChatApi.ModelInfo>) {
+        val arr = JSONArray()
+        list.forEach { arr.put(JSONObject().put("id", it.id).put("label", it.label)) }
+        get(c).edit().putString("models_${p.id}", arr.toString()).apply()
+    }
+
     fun maxTokens(c: Context): Int = get(c).getInt(KEY_MAX_TOKENS, 1024)
     fun fontSp(c: Context): Float = get(c).getFloat(KEY_FONT_SP, 16f)
     fun panelAlpha(c: Context): Int = get(c).getInt(KEY_PANEL_ALPHA, 0x66)

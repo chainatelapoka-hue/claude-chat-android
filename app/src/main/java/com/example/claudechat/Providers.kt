@@ -1,19 +1,27 @@
 package com.example.claudechat
 
+/**
+ * One free AI provider.
+ * gemini: uses Google's own API format; others use the OpenAI-style format.
+ * freeOnly: only models whose id ends with ":free" are shown (OpenRouter).
+ */
+data class Provider(
+    val id: String,
+    val title: String,
+    val base: String,
+    val defaultModel: String,
+    val gemini: Boolean = false,
+    val freeOnly: Boolean = false
+)
+
 object Providers {
-    val text: String = """
-গ্রুপ: Google
-• Gemini API (AI Studio): ফ্রি টিয়ার আছে। মডেল ভেদে প্রতি মিনিট ও প্রতিদিনের সীমা আলাদা। কী: aistudio.google.com/apikey
+    val all = listOf(
+        Provider("gemini", "Google Gemini", "https://generativelanguage.googleapis.com/v1beta", "gemini-2.5-flash", gemini = true),
+        Provider("groq", "Groq", "https://api.groq.com/openai/v1", "llama-3.3-70b-versatile"),
+        Provider("openrouter", "OpenRouter", "https://openrouter.ai/api/v1", "meta-llama/llama-3.3-70b-instruct:free", freeOnly = true),
+        Provider("cerebras", "Cerebras", "https://api.cerebras.ai/v1", "llama3.1-8b"),
+        Provider("mistral", "Mistral", "https://api.mistral.ai/v1", "mistral-small-latest")
+    )
 
-গ্রুপ: দ্রুত ইনফারেন্স
-• Groq: ক্রেডিট কার্ড লাগে না। নমুনা সীমা: প্রতি মিনিট ৩০ রিকোয়েস্ট, দিনে ১৪,৪০০ রিকোয়েস্ট (মডেল ভেদে আলাদা)। কী: console.groq.com
-• Cerebras: প্রায় দিনে ১০ লাখ টোকেন, প্রসঙ্গ সীমা ৮K। কী: cloud.cerebras.ai
-
-গ্রুপ: একাধিক মডেলের গেটওয়ে
-• OpenRouter: ':free' মডেল বিনা খরচে। দিনে ৫০ রিকোয়েস্ট, ১০ ডলার ক্রেডিট কিনলে ১,০০০। কী: openrouter.ai
-• Mistral: 'Experiment' ফ্রি প্ল্যান, কার্ড লাগে না। কী: console.mistral.ai
-
-সতর্কতা: সীমা প্রায়ই বদলায়। নির্দিষ্ট সংখ্যা প্রতিটি সাইটের নিজস্ব পাতায় যাচাই করুন।
-Google মোট বাকি টোকেন জানায় না। তাই অ্যাপ আপনার ব্যবহার থেকে আনুমানিক বাকি হিসাব করে।
-""".trimIndent()
+    fun byId(id: String?): Provider = all.firstOrNull { it.id == id } ?: all[0]
 }
