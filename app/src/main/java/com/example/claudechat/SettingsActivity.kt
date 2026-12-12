@@ -93,6 +93,8 @@ class SettingsActivity : Activity() {
                 setSingleLine(true)
                 setTextColor(0xFFFFFFFF.toInt())
                 setHintTextColor(0x88FFFFFF.toInt())
+                setBackgroundColor(0xFF1E1E1E.toInt())
+                setPadding(dp(10), dp(10), dp(10), dp(10))
                 hint = p.title
             }
             container.addView(label)

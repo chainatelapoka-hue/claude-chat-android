@@ -40,7 +40,9 @@
             android:layout_height="wrap_content"
             android:inputType="number"
             android:textColor="#FFFFFF"
-            android:textColorHint="#AAFFFFFF" />
+            android:textColorHint="#AAFFFFFF"
+            android:background="#FF1E1E1E"
+            android:padding="10dp" />
 
         <TextView
             style="@style/Label"
@@ -51,7 +53,9 @@
             android:layout_height="wrap_content"
             android:inputType="number"
             android:textColor="#FFFFFF"
-            android:textColorHint="#AAFFFFFF" />
+            android:textColorHint="#AAFFFFFF"
+            android:background="#FF1E1E1E"
+            android:padding="10dp" />
 
         <TextView android:id="@+id/fontLabel" style="@style/Label" />
         <SeekBar

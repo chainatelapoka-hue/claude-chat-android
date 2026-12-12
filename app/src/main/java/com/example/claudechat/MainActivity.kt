@@ -179,6 +179,7 @@ class MainActivity : Activity() {
         adapter.fontSp = Prefs.fontSp(this)
         adapter.notifyDataSetChanged()
         messageInput.setTextColor(t.text)
+        messageInput.setBackgroundColor(t.card)
         messageInput.setHintTextColor((t.text and 0x00FFFFFF) or 0x88000000.toInt())
         sendButton.setBackgroundColor(t.accent)
         sendButton.setTextColor(Color.WHITE)
