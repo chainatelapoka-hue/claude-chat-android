@@ -102,6 +102,9 @@ class MainActivity : Activity() {
         findViewById<Button>(R.id.btnCanvas).setOnClickListener {
             startActivity(Intent(this, CanvasActivity::class.java))
         }
+        findViewById<Button>(R.id.btnThemeEdit).setOnClickListener {
+            startActivity(Intent(this, ThemeEditActivity::class.java))
+        }
         findViewById<Button>(R.id.btnFreeApis).setOnClickListener {
             AlertDialog.Builder(this)
                 .setTitle(R.string.btn_free_info)
@@ -127,6 +130,7 @@ class MainActivity : Activity() {
                 if (chosen.id != Prefs.provider(this@MainActivity).id) {
                     Prefs.setProvider(this@MainActivity, chosen.id)
                     loadModelSpinner()
+                    autoFetch()
                     refreshStatus()
                     updateUsage()
                 }
@@ -152,6 +156,7 @@ class MainActivity : Activity() {
         applyTheme()
         providerSpinner.setSelection(Providers.all.indexOf(Prefs.provider(this)).coerceAtLeast(0), false)
         loadModelSpinner()
+        autoFetch()
         sendButton.isEnabled = !Session.busy
         refreshStatus()
     }
@@ -168,7 +173,7 @@ class MainActivity : Activity() {
     // ---------- appearance ----------
 
     private fun applyTheme() {
-        val t = Themes.all[Prefs.theme(this)]
+        val t = Themes.current(this)
         root.setBackgroundColor(t.bg)
         adapter.theme = t
         adapter.fontSp = Prefs.fontSp(this)
@@ -195,7 +200,8 @@ class MainActivity : Activity() {
     private fun buildDots() {
         val current = Prefs.theme(this)
         dotRow.removeAllViews()
-        Themes.all.forEachIndexed { i, t ->
+        Themes.all.forEachIndexed { i, _ ->
+            val t = Themes.resolve(this, i)
             val dot = View(this)
             dot.layoutParams = LinearLayout.LayoutParams(dp(30), dp(30)).apply { marginEnd = dp(10) }
             dot.background = if (i == current) oval(t.accent, dp(3), Color.WHITE) else oval(t.accent)
@@ -221,15 +227,21 @@ class MainActivity : Activity() {
         modelSpinner.setSelection(shownModels.indexOfFirst { it.id == current }.coerceAtLeast(0), false)
     }
 
+    /** Key present but no model list yet: fetch the names automatically. */
+    private fun autoFetch() {
+        val p = Prefs.provider(this)
+        if (Prefs.apiKey(this, p).isNotEmpty() && Prefs.cachedModels(this, p).isEmpty()) fetchModels(silent = true)
+    }
+
     /** Asks the provider which models this key can use, then stores the list. */
-    private fun fetchModels() {
+    private fun fetchModels(silent: Boolean = false) {
         val p = Prefs.provider(this)
         val key = Prefs.apiKey(this, p)
         if (key.isEmpty()) {
-            toast(getString(R.string.need_key))
+            if (!silent) toast(getString(R.string.need_key))
             return
         }
-        toast(getString(R.string.models_fetching))
+        if (!silent) toast(getString(R.string.models_fetching))
         io.execute {
             val r = ChatApi.listModels(this, p, key)
             ui.post {
@@ -237,8 +249,8 @@ class MainActivity : Activity() {
                 if (list != null) {
                     Prefs.saveModels(this, p, list)
                     if (Prefs.provider(this).id == p.id) loadModelSpinner()
-                    toast(getString(R.string.models_count, list.size))
-                } else {
+                    if (!silent) toast(getString(R.string.models_count, list.size))
+                } else if (!silent) {
                     toast(r.error ?: getString(R.string.unknown_error))
                 }
             }

@@ -124,7 +124,12 @@ class SettingsActivity : Activity() {
             return
         }
         val edit = Prefs.get(this).edit()
-        keyFields.forEach { (p, field) -> edit.putString(Prefs.keyPref(p), field.text.toString().trim()) }
+        keyFields.forEach { (p, field) ->
+            val newKey = field.text.toString().trim()
+            // A changed key means the old model list may not apply: fetch again on the main screen.
+            if (newKey != Prefs.apiKey(this, p)) edit.remove("models_${p.id}")
+            edit.putString(Prefs.keyPref(p), newKey)
+        }
         edit.putInt(Prefs.KEY_MAX_TOKENS, tokens)
             .putInt(Prefs.KEY_DAILY_ALLOWANCE, allowance)
             .putFloat(Prefs.KEY_FONT_SP, 12f + fontSeek.progress)

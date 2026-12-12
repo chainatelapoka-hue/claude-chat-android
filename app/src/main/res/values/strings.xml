@@ -92,4 +92,18 @@ Limits change often. Check each provider\'s own page.</string>
     <string name="settings_reset_done">Settings reset to default (skills removed too)</string>
     <string name="settings_tokens_error">Max reply length must be between 64 and 4096</string>
     <string name="settings_allowance_error">Daily allowance must be at least 1000</string>
+    <string name="btn_theme_edit">Change this theme\'s colours</string>
+    <string name="theme_edit_title">Theme colours</string>
+    <string name="theme_edit_hint">Type or change the hex code (#RRGGBB) of each part. Changes apply only to this theme.</string>
+    <string name="part_bg">Screen background</string>
+    <string name="part_card">Sidebar and cards</string>
+    <string name="part_accent">Buttons and accent</string>
+    <string name="part_text">Text colour</string>
+    <string name="part_user_text">Your message text</string>
+    <string name="part_ai_text">AI message text</string>
+    <string name="btn_save_colors">Save colours</string>
+    <string name="btn_reset_colors">Reset this theme</string>
+    <string name="colors_saved">Colours saved</string>
+    <string name="colors_reset">Theme reset to default</string>
+    <string name="hex_invalid">Invalid hex code, for example #FF0000</string>
 </resources>

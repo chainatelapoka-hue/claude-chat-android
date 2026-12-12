@@ -27,6 +27,9 @@
         <activity
             android:name=".CanvasActivity"
             android:exported="false" />
+        <activity
+            android:name=".ThemeEditActivity"
+            android:exported="false" />
     </application>
 
 </manifest>

@@ -92,4 +92,18 @@ Mistral: ফ্রি Experiment প্ল্যান, কার্ড লা�
     <string name="settings_reset_done">সব সেটিংস ডিফল্টে ফিরেছে (স্কিলও মুছেছে)</string>
     <string name="settings_tokens_error">সর্বোচ্চ উত্তর দৈর্ঘ্য 64 থেকে 4096 এর মধ্যে হতে হবে</string>
     <string name="settings_allowance_error">দৈনিক বরাদ্দ কমপক্ষে 1000 হতে হবে</string>
+    <string name="btn_theme_edit">এই থিমের রং বদলান</string>
+    <string name="theme_edit_title">থিমের রং</string>
+    <string name="theme_edit_hint">প্রতিটি অংশের হেক্স কোড (#RRGGBB) লিখুন বা বদলান। এই থিমেই শুধু প্রযোজ্য হবে।</string>
+    <string name="part_bg">স্ক্রিনের পটভূমি</string>
+    <string name="part_card">সাইডবার ও কার্ড</string>
+    <string name="part_accent">বাটন ও অ্যাকসেন্ট</string>
+    <string name="part_text">লেখার রং</string>
+    <string name="part_user_text">আপনার বার্তার লেখা</string>
+    <string name="part_ai_text">AI বার্তার লেখা</string>
+    <string name="btn_save_colors">রং সেভ করুন</string>
+    <string name="btn_reset_colors">এই থিম ডিফল্টে</string>
+    <string name="colors_saved">রং সেভ হয়েছে</string>
+    <string name="colors_reset">থিম ডিফল্টে ফিরেছে</string>
+    <string name="hex_invalid">ভুল হেক্স কোড, যেমন #FF0000</string>
 </resources>
