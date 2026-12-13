@@ -34,9 +34,6 @@
     <string name="usage_note">Google does not report the total remaining, so this is estimated from your usage.</string>
     <string name="skill_active">Active skill: %1$s</string>
     <string name="skill_none">none</string>
-    <string name="theme_red">Black and red</string>
-    <string name="theme_blue">Dark blue</string>
-    <string name="theme_light">Light</string>
 
     <!-- Messages and errors -->
     <string name="need_key">Enter the API key for this provider in Settings first</string>
@@ -106,8 +103,9 @@ Limits change often. Check each provider\'s own page.</string>
     <string name="colors_saved">Colours saved</string>
     <string name="colors_reset">Theme reset to default</string>
     <string name="hex_invalid">Invalid hex code, for example #FF0000</string>
-    <string name="theme_material_dark">Material dark</string>
-    <string name="theme_material_light">Material light</string>
-    <string name="theme_oled">OLED black</string>
-    <string name="theme_import_wave">Import Wave</string>
+    <string name="theme_mat_purple">Material purple dark</string>
+    <string name="theme_mat_teal">Material teal dark</string>
+    <string name="theme_mat_ocean">Material ocean light</string>
+    <string name="theme_mat_sunset">Material sunset light</string>
+    <string name="theme_mat_oled">OLED mint black</string>
 </resources>

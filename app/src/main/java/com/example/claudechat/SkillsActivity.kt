@@ -97,10 +97,16 @@ class SkillsActivity : BaseActivity() {
         val old = Prefs.skills(this).getOrNull(idx)
         val nameBox = EditText(this).apply {
             hint = "নাম (যেমন: অনুবাদক)"
+            setTextColor(0xFFFFFFFF.toInt())
+            setBackgroundColor(0xFF1E1E1E.toInt())
+            setPadding(dp(10), dp(10), dp(10), dp(10))
             setText(old?.name ?: "")
         }
         val textBox = EditText(this).apply {
             hint = "নির্দেশনা (যেমন: সব উত্তর সহজ বাংলায় দাও)"
+            setTextColor(0xFFFFFFFF.toInt())
+            setBackgroundColor(0xFF1E1E1E.toInt())
+            setPadding(dp(10), dp(10), dp(10), dp(10))
             setText(old?.text ?: "")
             minLines = 4
             gravity = Gravity.TOP

@@ -34,9 +34,6 @@
     <string name="usage_note">Google মোট বাকি সংখ্যা জানায় না, তাই এটা আপনার ব্যবহার থেকে হিসাব করা।</string>
     <string name="skill_active">সক্রিয় স্কিল: %1$s</string>
     <string name="skill_none">কোনোটি নয়</string>
-    <string name="theme_red">কালো ও লাল</string>
-    <string name="theme_blue">গাঢ় নীল</string>
-    <string name="theme_light">হালকা</string>
 
     <!-- Messages and errors -->
     <string name="need_key">আগে সেটিংস থেকে এই প্রোভাইডারের API key বসান</string>
@@ -106,8 +103,9 @@ Mistral: ফ্রি Experiment প্ল্যান, কার্ড লা�
     <string name="colors_saved">রং সেভ হয়েছে</string>
     <string name="colors_reset">থিম ডিফল্টে ফিরেছে</string>
     <string name="hex_invalid">ভুল হেক্স কোড, যেমন #FF0000</string>
-    <string name="theme_material_dark">Material ডার্ক</string>
-    <string name="theme_material_light">Material লাইট</string>
-    <string name="theme_oled">OLED কালো</string>
-    <string name="theme_import_wave">ইমপোর্ট ওয়েভ</string>
+    <string name="theme_mat_purple">Material বেগুনি ডার্ক</string>
+    <string name="theme_mat_teal">Material টিল ডার্ক</string>
+    <string name="theme_mat_ocean">Material ওশন লাইট</string>
+    <string name="theme_mat_sunset">Material সানসেট লাইট</string>
+    <string name="theme_mat_oled">OLED মিন্ট কালো</string>
 </resources>

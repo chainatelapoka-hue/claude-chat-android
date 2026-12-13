@@ -21,13 +21,13 @@ data class AppTheme(
 object Themes {
     private const val WHITE = 0xFFFFFFFF.toInt()
 
-    /** Material 3 palette (seed: purple). Index 0 is the default. */
+    /** Five Material 3 colour roles per theme. Index 0 is the default. */
     val all = listOf(
-        // Import Wave brand: cream background, deep red accent, black text
-        AppTheme(R.string.theme_import_wave, 0xFFF6F4F0.toInt(), 0xFFEAE6E0.toInt(), 0xFF921A24.toInt(), 0xFF000000.toInt(), 0xFF921A24.toInt(), 0xFF000000.toInt()),
-        AppTheme(R.string.theme_material_dark, 0xFF141218.toInt(), 0xFF1D1B20.toInt(), 0xFFD0BCFF.toInt(), 0xFFE6E1E5.toInt(), 0xFFEADDFF.toInt(), 0xFFE6E1E5.toInt()),
-        AppTheme(R.string.theme_material_light, 0xFFFFFBFE.toInt(), 0xFFF3EDF7.toInt(), 0xFF6750A4.toInt(), 0xFF1C1B1F.toInt(), 0xFF21005D.toInt(), 0xFF1C1B1F.toInt()),
-        AppTheme(R.string.theme_oled, 0xFF000000.toInt(), 0xFF000000.toInt(), 0xFFD0BCFF.toInt(), 0xFFE6E1E5.toInt(), 0xFFEADDFF.toInt(), 0xFFE6E1E5.toInt())
+        AppTheme(R.string.theme_mat_purple, 0xFF141218.toInt(), 0xFF211F26.toInt(), 0xFFD0BCFF.toInt(), 0xFFE6E1E5.toInt(), 0xFFEADDFF.toInt(), 0xFFE6E1E5.toInt()),
+        AppTheme(R.string.theme_mat_teal, 0xFF0E1513.toInt(), 0xFF1A2421.toInt(), 0xFF7FD6C2.toInt(), 0xFFDDE5E1.toInt(), 0xFFB8F0E1.toInt(), 0xFFDDE5E1.toInt()),
+        AppTheme(R.string.theme_mat_ocean, 0xFFFDFBFF.toInt(), 0xFFE8EEF8.toInt(), 0xFF1F5FBF.toInt(), 0xFF1A1C20.toInt(), 0xFF00327A.toInt(), 0xFF1A1C20.toInt()),
+        AppTheme(R.string.theme_mat_sunset, 0xFFFFFBF8.toInt(), 0xFFFBE9DD.toInt(), 0xFFB4441B.toInt(), 0xFF281811.toInt(), 0xFF5C2000.toInt(), 0xFF281811.toInt()),
+        AppTheme(R.string.theme_mat_oled, 0xFF000000.toInt(), 0xFF0B0F0E.toInt(), 0xFF6FE3C1.toInt(), 0xFFE6EFEB.toInt(), 0xFFB9F5DF.toInt(), 0xFFE6EFEB.toInt())
     )
 
     /** True if a colour is light enough that dark text should sit on it. */

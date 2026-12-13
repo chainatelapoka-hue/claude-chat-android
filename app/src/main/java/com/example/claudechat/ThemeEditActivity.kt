@@ -84,6 +84,8 @@ class ThemeEditActivity : BaseActivity() {
                 setSingleLine(true)
                 setTextColor(white)
                 setHintTextColor(0x88FFFFFF.toInt())
+                setBackgroundColor(0xFF1E1E1E.toInt())
+                setPadding(dp(10), dp(10), dp(10), dp(10))
                 typeface = Typeface.MONOSPACE
                 hint = "#RRGGBB"
                 setText(hexOf(start))
