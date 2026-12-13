@@ -28,6 +28,29 @@ object Prefs {
     const val KEY_SKILLS = "skills_json"
     const val KEY_ACTIVE_SKILL = "active_skill"
 
+    const val KEY_RADIUS = "design_radius"
+    const val KEY_BODY_FONT = "design_body_font"
+    const val KEY_TITLE_FONT = "design_title_font"
+    const val KEY_MSG_BORDER = "design_msg_border"
+
+    /** Corner radius in dp for buttons, boxes and the sidebar. */
+    fun radius(c: Context): Int = get(c).getInt(KEY_RADIUS, 12)
+    /** 0 = Rajdhani (default), 1 = system font. */
+    fun bodyFontMode(c: Context): Int = get(c).getInt(KEY_BODY_FONT, 0)
+    /** 0 = Orbitron (default), 1 = system bold. */
+    fun titleFontMode(c: Context): Int = get(c).getInt(KEY_TITLE_FONT, 0)
+    fun msgBorder(c: Context): Boolean = get(c).getBoolean(KEY_MSG_BORDER, false)
+
+    fun saveDesign(c: Context, radius: Int, body: Int, title: Int, sp: Int, border: Boolean) {
+        get(c).edit()
+            .putInt(KEY_RADIUS, radius)
+            .putInt(KEY_BODY_FONT, body)
+            .putInt(KEY_TITLE_FONT, title)
+            .putFloat(KEY_FONT_SP, sp.toFloat())
+            .putBoolean(KEY_MSG_BORDER, border)
+            .apply()
+    }
+
     /** Only the latest turns are sent: faster responses and fewer tokens. */
     const val HISTORY_TURNS = 20
 

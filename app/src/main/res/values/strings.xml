@@ -108,4 +108,26 @@ Limits change often. Check each provider\'s own page.</string>
     <string name="theme_mat_ocean">Material ocean light</string>
     <string name="theme_mat_sunset">Material sunset light</string>
     <string name="theme_mat_oled">OLED mint black</string>
+    <string name="btn_design">Design (fonts, corners, chat style)</string>
+    <string name="design_title">Design</string>
+    <string name="design_hint">Change each part. Save applies it to the whole app.</string>
+    <string name="design_tab_colours">Colours</string>
+    <string name="design_tab_fonts">Fonts</string>
+    <string name="design_tab_corners">Corners</string>
+    <string name="design_tab_chat">Chat</string>
+    <string name="design_colour_note">Colours are set per theme. Open the colour editor to type hex codes.</string>
+    <string name="design_open_colours">Open colour editor</string>
+    <string name="design_text_size">Text size: %1$d sp</string>
+    <string name="design_body_font">Body font</string>
+    <string name="design_title_font">Title font</string>
+    <string name="design_font_system">System</string>
+    <string name="design_sample_title">Import Wave</string>
+    <string name="design_sample_ai">This is how the AI reply looks.</string>
+    <string name="design_sample_user">This is how your message looks.</string>
+    <string name="design_sample_button">Sample button</string>
+    <string name="design_corner">Corner radius: %1$d dp</string>
+    <string name="design_msg_border">Outline around messages</string>
+    <string name="design_cancel">Cancel</string>
+    <string name="design_save">Save</string>
+    <string name="design_saved">Design saved</string>
 </resources>

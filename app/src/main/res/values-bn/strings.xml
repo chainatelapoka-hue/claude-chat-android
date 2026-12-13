@@ -108,4 +108,26 @@ Mistral: ফ্রি Experiment প্ল্যান, কার্ড লা�
     <string name="theme_mat_ocean">Material ওশন লাইট</string>
     <string name="theme_mat_sunset">Material সানসেট লাইট</string>
     <string name="theme_mat_oled">OLED মিন্ট কালো</string>
+    <string name="btn_design">ডিজাইন (ফন্ট, কোণা, চ্যাট)</string>
+    <string name="design_title">ডিজাইন</string>
+    <string name="design_hint">প্রতিটি অংশ আলাদা করে বদলান। সেভ করলে পুরো অ্যাপে বসবে।</string>
+    <string name="design_tab_colours">রং</string>
+    <string name="design_tab_fonts">ফন্ট</string>
+    <string name="design_tab_corners">কোণা</string>
+    <string name="design_tab_chat">চ্যাট</string>
+    <string name="design_colour_note">রং প্রতিটি থিমের জন্য আলাদা। হেক্স কোড লিখতে রং সম্পাদক খুলুন।</string>
+    <string name="design_open_colours">রং সম্পাদক খুলুন</string>
+    <string name="design_text_size">লেখার আকার: %1$d sp</string>
+    <string name="design_body_font">লেখার ফন্ট</string>
+    <string name="design_title_font">শিরোনামের ফন্ট</string>
+    <string name="design_font_system">সিস্টেম</string>
+    <string name="design_sample_title">ইমপোর্ট ওয়েভ</string>
+    <string name="design_sample_ai">AI-র উত্তর এভাবে দেখাবে।</string>
+    <string name="design_sample_user">আপনার বার্তা এভাবে দেখাবে।</string>
+    <string name="design_sample_button">নমুনা বাটন</string>
+    <string name="design_corner">কোণার গোলতা: %1$d dp</string>
+    <string name="design_msg_border">বার্তার চারপাশে বর্ডার</string>
+    <string name="design_cancel">বাতিল</string>
+    <string name="design_save">সেভ করুন</string>
+    <string name="design_saved">ডিজাইন সেভ হয়েছে</string>
 </resources>

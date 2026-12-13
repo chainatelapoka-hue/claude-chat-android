@@ -99,6 +99,9 @@ class MainActivity : BaseActivity() {
         findViewById<Button>(R.id.btnCanvas).setOnClickListener {
             startActivity(Intent(this, CanvasActivity::class.java))
         }
+        findViewById<Button>(R.id.btnDesign).setOnClickListener {
+            startActivity(Intent(this, DesignActivity::class.java))
+        }
         findViewById<Button>(R.id.btnThemeEdit).setOnClickListener {
             startActivity(Intent(this, ThemeEditActivity::class.java))
         }
@@ -191,7 +194,7 @@ class MainActivity : BaseActivity() {
     private fun styleSidebar(t: AppTheme) {
         fun box(fill: Int) = GradientDrawable().apply {
             setColor(fill)
-            cornerRadius = dp(12).toFloat()
+            cornerRadius = dp(Prefs.radius(this@MainActivity)).toFloat()
             setStroke(dp(1), 0x66888888)
         }
         fun walk(v: View) {

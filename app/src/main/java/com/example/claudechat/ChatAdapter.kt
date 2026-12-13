@@ -3,6 +3,7 @@ package com.example.claudechat
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.ViewGroup
@@ -36,6 +37,17 @@ class ChatAdapter(private val ctx: Context, private val items: MutableList<Msg>)
         h.text.text = m.text
         h.text.textSize = fontSp
         h.text.typeface = Fonts.body(ctx)
+        if (Prefs.msgBorder(ctx)) {
+            h.text.setPadding(ctx.dp(10), ctx.dp(8), ctx.dp(10), ctx.dp(8))
+            h.text.background = GradientDrawable().apply {
+                setColor(0x00000000)
+                cornerRadius = ctx.dp(Prefs.radius(ctx)).toFloat()
+                setStroke(ctx.dp(1), theme.accent)
+            }
+        } else {
+            h.text.setPadding(0, 0, 0, 0)
+            h.text.background = null
+        }
         h.text.setTextColor(
             when (m.role) {
                 "user" -> theme.userText

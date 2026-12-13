@@ -30,6 +30,9 @@
         <activity
             android:name=".ThemeEditActivity"
             android:exported="false" />
+        <activity
+            android:name=".DesignActivity"
+            android:exported="false" />
     </application>
 
 </manifest>

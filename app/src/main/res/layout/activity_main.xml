@@ -254,6 +254,12 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/btn_theme_edit" />
+
+            <Button
+                android:id="@+id/btnDesign"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/btn_design" />
         </LinearLayout>
     </ScrollView>
 </FrameLayout>
