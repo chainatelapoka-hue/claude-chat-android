@@ -19,15 +19,11 @@ import android.widget.TextView
 import android.widget.Toast
 
 /** Lets the user change each colour of the chosen theme, with hex codes. Saved per theme. */
-class ThemeEditActivity : Activity() {
+class ThemeEditActivity : BaseActivity() {
 
     private val fields = LinkedHashMap<String, EditText>()
     private val swatches = HashMap<String, View>()
     private var idx = 0
-
-    override fun attachBaseContext(base: Context) {
-        super.attachBaseContext(Lang.wrap(base))
-    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

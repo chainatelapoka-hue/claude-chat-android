@@ -13,7 +13,7 @@ import android.widget.SeekBar
 import android.widget.TextView
 import android.widget.Toast
 
-class SettingsActivity : Activity() {
+class SettingsActivity : BaseActivity() {
 
     private val keyFields = LinkedHashMap<Provider, EditText>()
     private lateinit var showKey: CheckBox
@@ -24,10 +24,6 @@ class SettingsActivity : Activity() {
     private lateinit var alphaSeek: SeekBar
     private lateinit var alphaLabel: TextView
     private lateinit var saveHistory: CheckBox
-
-    override fun attachBaseContext(base: Context) {
-        super.attachBaseContext(Lang.wrap(base))
-    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

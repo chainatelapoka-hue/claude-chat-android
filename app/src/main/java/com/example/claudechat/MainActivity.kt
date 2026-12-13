@@ -27,7 +27,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.util.concurrent.Executors
 
-class MainActivity : Activity() {
+class MainActivity : BaseActivity() {
 
     companion object {
         private const val REQ_FILE = 101
@@ -57,10 +57,6 @@ class MainActivity : Activity() {
     private lateinit var usageText: TextView
     private lateinit var skillText: TextView
     private lateinit var adapter: ChatAdapter
-
-    override fun attachBaseContext(base: Context) {
-        super.attachBaseContext(Lang.wrap(base))
-    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -182,7 +178,7 @@ class MainActivity : Activity() {
         messageInput.setBackgroundColor(t.card)
         messageInput.setHintTextColor((t.text and 0x00FFFFFF) or 0x88000000.toInt())
         sendButton.setBackgroundColor(t.accent)
-        sendButton.setTextColor(Color.WHITE)
+        sendButton.setTextColor(if (Themes.isLight(t.accent)) Color.BLACK else Color.WHITE)
         attachLabel.setTextColor(t.text)
         sidebar.setBackgroundColor(t.card)
         paint(sidebar, t.text)

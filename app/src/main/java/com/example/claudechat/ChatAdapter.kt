@@ -35,6 +35,7 @@ class ChatAdapter(private val ctx: Context, private val items: MutableList<Msg>)
         h.row.gravity = if (isUser) Gravity.END else Gravity.START
         h.text.text = m.text
         h.text.textSize = fontSp
+        h.text.typeface = Fonts.body(ctx)
         h.text.setTextColor(
             when (m.role) {
                 "user" -> theme.userText

@@ -16,7 +16,7 @@ import android.widget.TextView
 import android.widget.Toast
 
 /** Teach the bot a skill: a name and an instruction. The active skill is sent with every question. */
-class SkillsActivity : Activity() {
+class SkillsActivity : BaseActivity() {
 
     private lateinit var adapter: ArrayAdapter<String>
 

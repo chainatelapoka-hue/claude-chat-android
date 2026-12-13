@@ -14,7 +14,7 @@ import android.widget.Button
 import android.widget.LinearLayout
 
 /** Interactive drawing pad: draw, undo, clear, pick a colour. */
-class CanvasActivity : Activity() {
+class CanvasActivity : BaseActivity() {
 
     private class Stroke(val path: Path, val paint: Paint)
 

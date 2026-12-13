@@ -106,4 +106,8 @@ Limits change often. Check each provider\'s own page.</string>
     <string name="colors_saved">Colours saved</string>
     <string name="colors_reset">Theme reset to default</string>
     <string name="hex_invalid">Invalid hex code, for example #FF0000</string>
+    <string name="theme_material_dark">Material dark</string>
+    <string name="theme_material_light">Material light</string>
+    <string name="theme_oled">OLED black</string>
+    <string name="theme_import_wave">Import Wave</string>
 </resources>

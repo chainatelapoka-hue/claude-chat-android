@@ -106,4 +106,8 @@ Mistral: ফ্রি Experiment প্ল্যান, কার্ড লা�
     <string name="colors_saved">রং সেভ হয়েছে</string>
     <string name="colors_reset">থিম ডিফল্টে ফিরেছে</string>
     <string name="hex_invalid">ভুল হেক্স কোড, যেমন #FF0000</string>
+    <string name="theme_material_dark">Material ডার্ক</string>
+    <string name="theme_material_light">Material লাইট</string>
+    <string name="theme_oled">OLED কালো</string>
+    <string name="theme_import_wave">ইমপোর্ট ওয়েভ</string>
 </resources>
