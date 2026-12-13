@@ -5,6 +5,7 @@ import android.app.AlertDialog
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -117,9 +118,6 @@ class MainActivity : BaseActivity() {
         scrim.setOnClickListener { toggleSidebar(false) }
         attachLabel.setOnClickListener { Session.pending = null; attachLabel.visibility = View.GONE }
 
-        providerSpinner.adapter = ArrayAdapter(
-            this, android.R.layout.simple_spinner_dropdown_item, Providers.all.map { it.title }
-        )
         providerSpinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(p: AdapterView<*>?, v: View?, pos: Int, id: Long) {
                 val chosen = Providers.all[pos]
@@ -183,9 +181,46 @@ class MainActivity : BaseActivity() {
         sidebar.setBackgroundColor(t.card)
         paint(sidebar, t.text)
         paint(findViewById(R.id.topBar), t.text)
+        styleSidebar(t)
         buildDots()
         updateUsage()
         updateSkill()
+    }
+
+    /** Sidebar buttons and dropdowns get the theme's own fill and text colour. */
+    private fun styleSidebar(t: AppTheme) {
+        fun box(fill: Int) = GradientDrawable().apply {
+            setColor(fill)
+            cornerRadius = dp(12).toFloat()
+            setStroke(dp(1), 0x66888888)
+        }
+        fun walk(v: View) {
+            when (v) {
+                is Button -> { v.background = box(t.bg); v.setTextColor(t.text) }
+                is Spinner -> v.background = box(t.bg)
+                is android.view.ViewGroup -> for (i in 0 until v.childCount) walk(v.getChildAt(i))
+            }
+        }
+        walk(sidebar)
+        val saved = Providers.all.indexOf(Prefs.provider(this)).coerceAtLeast(0)
+        providerSpinner.adapter = themedAdapter(Providers.all.map { it.title })
+        providerSpinner.setSelection(saved, false)
+        loadModelSpinner()
+    }
+
+    /** Spinner rows that use the theme's text and card colours (the default ones are white on white). */
+    private fun themedAdapter(items: List<String>): ArrayAdapter<String> {
+        val t = Themes.current(this)
+        return object : ArrayAdapter<String>(this@MainActivity, android.R.layout.simple_spinner_item, items) {
+            override fun getView(position: Int, convertView: View?, parent: android.view.ViewGroup): View =
+                super.getView(position, convertView, parent).also { (it as TextView).setTextColor(t.text) }
+
+            override fun getDropDownView(position: Int, convertView: View?, parent: android.view.ViewGroup): View =
+                super.getDropDownView(position, convertView, parent).also {
+                    (it as TextView).setTextColor(t.text)
+                    it.setBackgroundColor(t.card)
+                }
+        }
     }
 
     private fun paint(v: View, color: Int) {
@@ -217,9 +252,7 @@ class MainActivity : BaseActivity() {
         val p = Prefs.provider(this)
         val cached = Prefs.cachedModels(this, p)
         shownModels = cached.ifEmpty { listOf(ChatApi.ModelInfo(p.defaultModel, p.defaultModel)) }
-        modelSpinner.adapter = ArrayAdapter(
-            this, android.R.layout.simple_spinner_dropdown_item, shownModels.map { it.label }
-        )
+        modelSpinner.adapter = themedAdapter(shownModels.map { it.label })
         val current = Prefs.model(this, p)
         modelSpinner.setSelection(shownModels.indexOfFirst { it.id == current }.coerceAtLeast(0), false)
     }
