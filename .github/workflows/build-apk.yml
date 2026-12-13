@@ -42,3 +42,16 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: ClaudeChat-v1.0.0.apk
+
+      - name: Publish rolling release from main
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk ClaudeChat.apk
+          gh release delete latest --yes --cleanup-tag || true
+          gh release create latest ClaudeChat.apk \
+            --target "$GITHUB_SHA" \
+            --title "Latest build (main)" \
+            --notes "Auto-built from main at commit $GITHUB_SHA. Download link stays the same: releases/download/latest/ClaudeChat.apk" \
+            --prerelease
